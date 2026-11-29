@@ -12,6 +12,8 @@ A local workspace for public-profile research, with a shared Python engine behin
 
 </div>
 
+![SocialIntel dashboard showing a fresh local workspace, case counts and provider readiness](docs/media/workspace.png)
+
 ## What it does
 
 Start with a platform and a public username or profile URL. SocialIntel records what each source actually returned, preserves the source and collection time, and keeps uncertainty visible throughout the investigation.
