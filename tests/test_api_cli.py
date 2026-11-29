@@ -1,4 +1,5 @@
 import json
+import os
 import time
 
 import httpx
@@ -101,7 +102,16 @@ def test_cli_platforms_cases_reports_and_noninteractive_help(tmp_path, monkeypat
     output = tmp_path / "report.html"
     result = runner.invoke(app, ["report", record["id"], "--output", str(output)])
     assert result.exit_code == 0 and output.exists()
+    if os.name == "posix":
+        assert output.stat().st_mode & 0o077 == 0
+        dangling_link = tmp_path / "linked-report"
+        destination = tmp_path / "other-file"
+        dangling_link.symlink_to(destination)
+        assert runner.invoke(app, ["report", record["id"], "--output", str(dangling_link)]).exit_code != 0
+        assert not destination.exists()
+    original = output.read_bytes()
     assert runner.invoke(app, ["report", record["id"], "--output", str(output)]).exit_code != 0
+    assert output.read_bytes() == original
     assert runner.invoke(app, ["case", "delete", record["id"], "--yes"]).exit_code == 0
     assert runner.invoke(app, []).exit_code == 0
 

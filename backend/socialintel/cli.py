@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import secrets
 import sys
 from pathlib import Path
@@ -243,9 +244,12 @@ def report(case_id: str, format: str = "html", output: Path | None = None):
     _, store = resources()
     content, _ = render_report(store, case_id, format)
     path = output or Path(f"{case_id}.{format}")
-    if path.exists():
-        raise typer.BadParameter("Output exists. Choose another --output path.")
-    path.write_text(content, encoding="utf-8")
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        raise typer.BadParameter("Output exists. Choose another --output path.") from None
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        stream.write(content)
     typer.echo(str(path.resolve()))
 
 

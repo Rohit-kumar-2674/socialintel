@@ -100,6 +100,8 @@ socialintel verify EVIDENCE_ID
 socialintel retention --days 90
 ```
 
+CLI report exports require a new filename. On POSIX filesystems, reports are created with owner-only permissions. On Android, keep case reports in your Termux home directory when you need those permissions.
+
 Replace uppercase placeholders. Provider API keys are optional environment variables, described in `.env.example`. The native CLI does **not** automatically load `.env`; Docker Compose does. The application never acquires login cookies, subscriber sessions, or credentials for you.
 
 ## Privacy boundary
